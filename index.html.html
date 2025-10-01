@@ -25,7 +25,7 @@
     h1{font-size:20px;margin:0 0 4px 0;color:#fff;text-transform:uppercase}
     .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); padding:18px; border-radius:var(--radius); box-shadow: 0 6px 20px rgba(2,6,23,0.6)}
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
-    input[type=text], input[type=number], select, textarea, input[type=date], input[type=time] {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:inherit;outline:none;font-size:14px}
+    input[type=text], input[type=number], select, textarea, input[type=datetime-local] {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:inherit;outline:none;font-size:14px}
     .row{display:flex;gap:10px}
     .small{flex:1}
     .muted{color:var(--muted);font-size:13px}
@@ -78,12 +78,12 @@
 
       <div class="field-grid" style="margin-top:12px;">
         <div>
-          <label>Data abertura</label>
-          <input id="abertura" type="date">
+          <label>Data e hora abertura</label>
+          <input id="abertura" type="datetime-local">
         </div>
         <div>
-          <label>Data encerramento</label>
-          <input id="encerramento" type="date">
+          <label>Data e hora encerramento</label>
+          <input id="encerramento" type="datetime-local">
         </div>
       </div>
 
@@ -97,15 +97,10 @@
         <input id="valorVenc" type="number" step="0.01" placeholder="Ex: 109.90">
       </div>
 
-      <div style="margin-top:12px;">
-        <label>Horas sem internet (use numero inteiro)</label>
-        <input id="horas" type="number" step="1" placeholder="Ex: 178">
-      </div>
-
       <div class="kpi">
         <div class="item">
-          <div class="muted">Horas -> Dias</div>
-          <div id="diasHoras" style="font-weight:700;font-size:16px;margin-top:6px">0 dias e 0 h</div>
+          <div class="muted">Tempo sem internet</div>
+          <div id="diasHoras" style="font-weight:700;font-size:16px;margin-top:6px">0 dia(s) e 0 h</div>
         </div>
         <div class="item">
           <div class="muted">Desconto estimado</div>
@@ -124,7 +119,7 @@
       </div>
 
       <footer>
-        <div class="muted">Formato de moeda: BRL. O calculo e proporcional com base em 30 dias por mes.</div>
+        <div class="muted">Calculo proporcional baseado em 30 dias por mes.</div>
       </footer>
     </div>
 
@@ -149,7 +144,17 @@
   function calcular(){
     const valorDia = Number(document.getElementById('valorDia').value) || 0;
     const valorVenc = Number(document.getElementById('valorVenc').value) || 0;
-    const horas = Number(document.getElementById('horas').value) || 0;
+
+    const abertura = document.getElementById('abertura').value;
+    const encerramento = document.getElementById('encerramento').value;
+
+    let horas = 0;
+    if(abertura && encerramento){
+      const d1 = new Date(abertura);
+      const d2 = new Date(encerramento);
+      const diff = (d2 - d1) / (1000 * 60 * 60); // horas
+      horas = Math.max(0, Math.floor(diff));
+    }
 
     const valorPorDia = valorDia / 30;
     const valorPorHora = valorPorDia / 24;
@@ -169,12 +174,12 @@
   }
 
   function gerarTexto(){
-    const mes = document.getElementById('mes').value || '—';
-    const tipo = document.getElementById('tipo').value || '—';
-    const protocolo = document.getElementById('protocolo').value || '—';
+    const mes = document.getElementById('mes').value || 'â€”';
+    const tipo = document.getElementById('tipo').value || 'â€”';
+    const protocolo = document.getElementById('protocolo').value || 'â€”';
     const contato = document.getElementById('contato').value || '';
-    const abertura = document.getElementById('abertura').value || '—';
-    const encerramento = document.getElementById('encerramento').value || '—';
+    const abertura = document.getElementById('abertura').value || 'â€”';
+    const encerramento = document.getElementById('encerramento').value || 'â€”';
 
     const valores = calcular();
 
@@ -184,7 +189,7 @@
 
     const diasText = valores.dias + ' dia(s) e ' + valores.hrs + ' hora(s)';
 
-    const texto = `Cliente contesta fatura do mes ${mes}, pois ficou sem internet devido ao protocolo de ${tipo} com numero ${protocolo}, aberto no dia ${abertura} e encerrado no dia ${encerramento}. ${contato ? ('Contato: '+contato+'. ') : ''}O cliente ficou ${valores.horas} horas (${diasText}) sem internet. Sendo assim, seu desconto sera de ${descontoStr}. Sua proxima fatura pagando em dia sera de ${faturaDiaStr} e apos o vencimento ${faturaVencStr} mais juros.`;
+    const texto = `Cliente contesta fatura do mes ${mes}, pois ficou sem internet devido ao protocolo de ${tipo} com numero ${protocolo}, aberto em ${abertura} e encerrado em ${encerramento}. ${contato ? ('Contato: '+contato+'. ') : ''}O cliente ficou ${valores.horas} horas (${diasText}) sem internet. Sendo assim, seu desconto sera de ${descontoStr}. Sua proxima fatura pagando em dia sera de ${faturaDiaStr} e apos o vencimento ${faturaVencStr} mais juros.`;
 
     document.getElementById('saida').value = texto;
     return texto;
@@ -203,7 +208,7 @@
 
   document.getElementById('btnLimpar').addEventListener('click', ()=>{
     if(!confirm('Limpar todos os campos?')) return;
-    document.querySelectorAll('input').forEach(i=>{ if(i.type!=='date') i.value=''; else i.value=''; });
+    document.querySelectorAll('input').forEach(i=>{ i.value=''; });
     document.getElementById('saida').value='';
     calcular();
   });
@@ -216,7 +221,7 @@
     a.href = url; a.download = 'contestacao_fatura.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
   });
 
-  ['valorDia','valorVenc','horas'].forEach(id=>{
+  ['valorDia','valorVenc','abertura','encerramento'].forEach(id=>{
     document.getElementById(id).addEventListener('input', calcular);
   });
 

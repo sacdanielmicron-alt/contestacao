@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CONTESTACAO DE FATURA</title>
+  <style>
+    :root{
+      --bg:#0b0b0d;
+      --card:#0f1113;
+      --muted:#9aa3ad;
+      --accent:#7c3aed;
+      --accent-2:#06b6d4;
+      --success:#10b981;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.03);
+      --radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; background:linear-gradient(180deg,#050507 0%, var(--bg) 100%); color:#e6eef6; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; padding:28px; box-sizing:border-box;
+    }
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
+    h1{font-size:20px;margin:0 0 4px 0;color:#fff;text-transform:uppercase}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); padding:18px; border-radius:var(--radius); box-shadow: 0 6px 20px rgba(2,6,23,0.6)}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type=text], input[type=number], select, textarea, input[type=date], input[type=time] {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:inherit;outline:none;font-size:14px}
+    .row{display:flex;gap:10px}
+    .small{flex:1}
+    .muted{color:var(--muted);font-size:13px}
+    .kpi{display:flex;gap:10px;margin-top:12px}
+    .kpi .item{flex:1;background:var(--glass);padding:10px;border-radius:10px;text-align:center}
+    .btn{display:inline-flex;gap:8px;align-items:center;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#021018;font-weight:600}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    .generated{height:260px;font-size:14px}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .hint{font-size:12px;color:var(--muted)}
+    .flex{display:flex;gap:8px;align-items:center}
+    .chip{display:none}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:980px){.wrap{grid-template-columns:1fr} .card{margin-bottom:12px}}
+    .assinatura{font-size:10px;color:var(--muted);margin-top:2px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="topline">
+        <div>
+          <h1>CONTESTACAO DE FATURA</h1>
+          <div class="assinatura">por Daniel Bernardo</div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Mes da fatura</label>
+        <input id="mes" type="text" placeholder="Ex: Novembro">
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>Tipo de atendimento</label>
+        <input id="tipo" type="text" placeholder="Ex: Mudanca de endereco / Instabilidade">
+      </div>
+
+      <div class="field-grid" style="margin-top:12px;">
+        <div>
+          <label>Numero do protocolo</label>
+          <input id="protocolo" type="text" placeholder="Ex: 5646498">
+        </div>
+        <div>
+          <label>Telefone/Responsavel (opcional)</label>
+          <input id="contato" type="text" placeholder="Ex: (28) 99999-9999">
+        </div>
+      </div>
+
+      <div class="field-grid" style="margin-top:12px;">
+        <div>
+          <label>Data abertura</label>
+          <input id="abertura" type="date">
+        </div>
+        <div>
+          <label>Data encerramento</label>
+          <input id="encerramento" type="date">
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>Valor do plano (pagando em dia)</label>
+        <input id="valorDia" type="number" step="0.01" placeholder="Ex: 99.90">
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>Valor do plano (apos vencimento)</label>
+        <input id="valorVenc" type="number" step="0.01" placeholder="Ex: 109.90">
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>Horas sem internet (use numero inteiro)</label>
+        <input id="horas" type="number" step="1" placeholder="Ex: 178">
+      </div>
+
+      <div class="kpi">
+        <div class="item">
+          <div class="muted">Horas -> Dias</div>
+          <div id="diasHoras" style="font-weight:700;font-size:16px;margin-top:6px">0 dias e 0 h</div>
+        </div>
+        <div class="item">
+          <div class="muted">Desconto estimado</div>
+          <div id="desconto" style="font-weight:700;font-size:16px;margin-top:6px">R$ 0,00</div>
+        </div>
+        <div class="item">
+          <div class="muted">Fatura (em dia)</div>
+          <div id="faturaDia" style="font-weight:700;font-size:16px;margin-top:6px">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" id="btnGerar">Gerar texto</button>
+        <button class="btn btn-ghost" id="btnCopiar">Copiar</button>
+        <button class="btn btn-ghost" id="btnLimpar">Limpar</button>
+      </div>
+
+      <footer>
+        <div class="muted">Formato de moeda: BRL. O calculo e proporcional com base em 30 dias por mes.</div>
+      </footer>
+    </div>
+
+    <div class="card">
+      <label>Preview do texto gerado</label>
+      <textarea id="saida" class="generated" placeholder="O texto gerado aparecera aqui..."> </textarea>
+
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:space-between">
+        <div class="muted">Resultado formatado pronto para colar no sistema.</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" id="btnDownload">Download .txt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function fmtBRL(v){
+    return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  }
+
+  function calcular(){
+    const valorDia = Number(document.getElementById('valorDia').value) || 0;
+    const valorVenc = Number(document.getElementById('valorVenc').value) || 0;
+    const horas = Number(document.getElementById('horas').value) || 0;
+
+    const valorPorDia = valorDia / 30;
+    const valorPorHora = valorPorDia / 24;
+    const desconto = +(valorPorHora * horas).toFixed(2);
+
+    const faturaDia = +(Math.max(0, valorDia - desconto)).toFixed(2);
+    const faturaVenc = +(Math.max(0, valorVenc - desconto)).toFixed(2);
+
+    const dias = Math.floor(horas / 24);
+    const hrs = horas % 24;
+
+    document.getElementById('diasHoras').innerText = dias + ' dia(s) e ' + hrs + ' h';
+    document.getElementById('desconto').innerText = fmtBRL(desconto);
+    document.getElementById('faturaDia').innerText = fmtBRL(faturaDia);
+
+    return {desconto, faturaDia, faturaVenc, dias, hrs, horas};
+  }
+
+  function gerarTexto(){
+    const mes = document.getElementById('mes').value || '—';
+    const tipo = document.getElementById('tipo').value || '—';
+    const protocolo = document.getElementById('protocolo').value || '—';
+    const contato = document.getElementById('contato').value || '';
+    const abertura = document.getElementById('abertura').value || '—';
+    const encerramento = document.getElementById('encerramento').value || '—';
+
+    const valores = calcular();
+
+    const descontoStr = fmtBRL(valores.desconto);
+    const faturaDiaStr = fmtBRL(valores.faturaDia);
+    const faturaVencStr = fmtBRL(valores.faturaVenc);
+
+    const diasText = valores.dias + ' dia(s) e ' + valores.hrs + ' hora(s)';
+
+    const texto = `Cliente contesta fatura do mes ${mes}, pois ficou sem internet devido ao protocolo de ${tipo} com numero ${protocolo}, aberto no dia ${abertura} e encerrado no dia ${encerramento}. ${contato ? ('Contato: '+contato+'. ') : ''}O cliente ficou ${valores.horas} horas (${diasText}) sem internet. Sendo assim, seu desconto sera de ${descontoStr}. Sua proxima fatura pagando em dia sera de ${faturaDiaStr} e apos o vencimento ${faturaVencStr} mais juros.`;
+
+    document.getElementById('saida').value = texto;
+    return texto;
+  }
+
+  document.getElementById('btnGerar').addEventListener('click', ()=>{
+    gerarTexto();
+  });
+
+  document.getElementById('btnCopiar').addEventListener('click', ()=>{
+    const txt = document.getElementById('saida');
+    txt.select();
+    document.execCommand('copy');
+    alert('Texto copiado para a area de transferencia');
+  });
+
+  document.getElementById('btnLimpar').addEventListener('click', ()=>{
+    if(!confirm('Limpar todos os campos?')) return;
+    document.querySelectorAll('input').forEach(i=>{ if(i.type!=='date') i.value=''; else i.value=''; });
+    document.getElementById('saida').value='';
+    calcular();
+  });
+
+  document.getElementById('btnDownload').addEventListener('click', ()=>{
+    const texto = document.getElementById('saida').value || gerarTexto();
+    const blob = new Blob([texto], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'contestacao_fatura.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  ['valorDia','valorVenc','horas'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', calcular);
+  });
+
+  calcular();
+</script>
+</body>
+</html>
